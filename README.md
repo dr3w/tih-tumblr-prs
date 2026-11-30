@@ -54,8 +54,9 @@ Env vars: `TELEGRAM_TOKEN` (required unless `DRY_RUN=1`), `TELEGRAM_CHAT`,
 
 ## Gotchas
 
-- GitHub only runs `schedule` triggers on the **default branch**. Until
-  this code is on `main`, it only runs via manual *Run workflow*.
+- GitHub only runs `schedule` triggers, and only shows the *Run workflow*
+  button, for workflows on the **default branch** — this must be merged
+  into `main` before it runs at all.
 - Scheduled runs can start several minutes late, and GitHub disables them
   after 60 days without repo activity (the state commits count as activity).
 - To re-post from a given point, edit or delete `state/last-pubdate.txt`.
