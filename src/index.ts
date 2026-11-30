@@ -2,7 +2,7 @@ import { DEFAULT_FEED_URL, fetchFeed } from './feed.ts';
 import { readLastPubDate, writeLastPubDate } from './state.ts';
 import { SEND_DELAY_MS, delay, planPost, sendPost } from './telegram.ts';
 
-const DEFAULT_CHAT = '@thisisnthappiness';
+const DEFAULT_CHAT = '-1001961349073';
 
 async function main(): Promise<void> {
   const dryRun = process.env.DRY_RUN === '1' || process.env.DRY_RUN === 'true';
