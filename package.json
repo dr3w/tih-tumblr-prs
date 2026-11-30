@@ -4,18 +4,23 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "start": "node src/index.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "lint": "eslint ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
     "eslint": "^10.9.1",
     "globals": "^17.11.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.69.0",
-    "vite": "^8.2.2"
+    "typescript-eslint": "^8.69.0"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  },
+  "description": "Hourly worker: posts new thisisnthappiness RSS items to a Telegram channel",
+  "engines": {
+    "node": ">=22.18"
   }
 }

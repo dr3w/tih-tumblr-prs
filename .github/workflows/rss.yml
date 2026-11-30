@@ -1,0 +1,54 @@
+name: RSS to Telegram
+
+on:
+  schedule:
+    # Hourly. Minute 17 avoids the top-of-hour rush on GitHub's scheduler.
+    # Note: schedules only run on the repository's default branch.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rss-worker
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --omit=dev
+
+      - name: Post new items
+        run: npm start
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT: ${{ vars.TELEGRAM_CHAT }}
+
+      # Runs even if posting failed part-way, so items already sent are
+      # recorded and not re-posted next hour.
+      - name: Save state
+        if: always()
+        run: |
+          if [ -z "$(git status --porcelain -- state)" ]; then
+            echo "No state change"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state
+          git commit -m "Update last posted pubDate [skip ci]"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
