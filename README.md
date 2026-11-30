@@ -67,8 +67,16 @@ This is a purely client-side static site with no backend. Fetching an
 arbitrary external page from the browser is subject to CORS: it only works
 if the target site's response allows cross-origin reads. thisisnthappiness.com
 may not send those headers, in which case the fetch will fail in the browser
-even though the URL is valid — a CORS proxy would be needed to work around
-that. The same applies to `api.telegram.org`: this assumes it responds with
+even though the URL is valid (it doesn't, as of writing).
+
+- **`npm run dev`**: the Vite dev server has a built-in `/__fetch?url=...`
+  proxy (see `vite.config.ts`) and the app uses it automatically.
+- **Production build**: set `VITE_FETCH_PROXY` at build time to a CORS
+  proxy prefix the encoded target URL is appended to, e.g.
+  `VITE_FETCH_PROXY='https://my-proxy.example.workers.dev/?url='`. The
+  proxy must follow redirects and return the final URL in an
+  `X-Final-Url` response header (listed in `Access-Control-Expose-Headers`).
+  Without it, the page fetches the target directly. The same applies to `api.telegram.org`: this assumes it responds with
 permissive CORS headers, which is true for the Bot API today but isn't
 guaranteed.
 

@@ -5,20 +5,29 @@ export interface FetchedPage {
 }
 
 /**
+ * Prefix the target URL is appended to (URL-encoded) before fetching.
+ * - `npm run dev`: the Vite dev server's built-in `/__fetch` proxy.
+ * - Production: set `VITE_FETCH_PROXY` at build time to a CORS proxy that
+ *   follows redirects and returns the final URL in an `X-Final-Url` header
+ *   (exposed via `Access-Control-Expose-Headers`). Unset = fetch directly,
+ *   which only works for targets that send permissive CORS headers.
+ */
+const FETCH_PROXY: string =
+  import.meta.env.VITE_FETCH_PROXY ?? (import.meta.env.DEV ? '/__fetch?url=' : '');
+
+/**
  * Fetches `url`, following redirects, and returns the final resolved URL
- * alongside the response body. Relies on `fetch`'s default redirect
- * behavior and `Response.url` to observe where the browser landed.
- *
- * Note: this only works for targets that send permissive CORS headers,
- * since the request runs in the browser from a different origin.
+ * alongside the response body.
  */
 export async function fetchFinalPage(url: string): Promise<FetchedPage> {
-  const response = await fetch(url, { redirect: 'follow' });
+  const requestUrl = FETCH_PROXY ? `${FETCH_PROXY}${encodeURIComponent(url)}` : url;
+  const response = await fetch(requestUrl, { redirect: 'follow' });
 
   if (!response.ok) {
     throw new Error(`Failed to fetch page: ${response.status} ${response.statusText}`);
   }
 
   const html = await response.text();
-  return { finalUrl: response.url, html };
+  const finalUrl = FETCH_PROXY ? (response.headers.get('X-Final-Url') ?? url) : response.url;
+  return { finalUrl, html };
 }
