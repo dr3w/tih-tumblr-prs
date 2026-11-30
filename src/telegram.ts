@@ -45,11 +45,25 @@ export function buildCaption(post: Pick<Post, 'title' | 'link'>): string {
 }
 
 async function callTelegramApi(token: string, method: string, body: Record<string, unknown>, retried = false): Promise<void> {
-  const response = await fetch(`${TELEGRAM_API_BASE}/bot${token}/${method}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  // Never log the URL: it embeds the bot token.
+  console.log(`Telegram ${method} → chat ${String(body.chat_id)}${retried ? ' (retry)' : ''}`);
+  console.log(`${TELEGRAM_API_BASE}/bot<BOT_TOKEN>/${method}`);
+
+  const startedAt = Date.now();
+
+  let response: Response;
+  try {
+    response = await fetch(`${TELEGRAM_API_BASE}/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    console.error(`Telegram ${method} network error after ${Date.now() - startedAt}ms:`, err instanceof Error ? err.message : err);
+    throw err;
+  }
+
+  console.log(`Telegram ${method} ← ${response.status} in ${Date.now() - startedAt}ms`);
 
   if (response.ok) return;
 
