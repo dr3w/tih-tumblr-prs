@@ -1,4 +1,4 @@
-import { DEFAULT_FEED_URL, fetchFeed } from './feed.ts';
+import { fetchFeed } from './feed.ts';
 import { readLastPubDate, writeLastPubDate } from './state.ts';
 import { SEND_DELAY_MS, delay, planPost, sendPost } from './telegram.ts';
 
@@ -6,10 +6,13 @@ const DEFAULT_CHAT = '-1001961349073';
 
 async function main(): Promise<void> {
   const dryRun = process.env.DRY_RUN === '1' || process.env.DRY_RUN === 'true';
-  const feedUrl = process.env.FEED_URL || DEFAULT_FEED_URL;
+  const feedUrl = process.env.RSS_FEED_URL ?? '';
   const chatId = process.env.TELEGRAM_CHAT || DEFAULT_CHAT;
   const token = process.env.TELEGRAM_TOKEN ?? '';
 
+  if (!feedUrl) {
+    throw new Error('RSS_FEED_URL is not set');
+  }
   if (!token && !dryRun) {
     throw new Error('TELEGRAM_TOKEN is not set');
   }

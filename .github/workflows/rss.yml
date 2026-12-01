@@ -36,6 +36,7 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: ${{ vars.TELEGRAM_CHAT }}
+          RSS_FEED_URL: ${{ vars.RSS_FEED_URL || secrets.RSS_FEED_URL }}
 
       # Runs even if posting failed part-way, so items already sent are
       # recorded and not re-posted next hour.

@@ -1,7 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
 
-export const DEFAULT_FEED_URL = 'https://feeds.feedburner.com/thisisnthappiness';
-
 export interface FeedItem {
   title: string;
   link: string;

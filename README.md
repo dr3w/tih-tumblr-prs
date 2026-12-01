@@ -1,10 +1,9 @@
 # tih-tumblr-prs
 
-this isn't happiness → Telegram
+RSS → Telegram
 
 A serverless worker that runs on GitHub Actions every hour. It reads the
-RSS feed at <https://feeds.feedburner.com/thisisnthappiness> and posts each
-new item to the Telegram channel `@thisisnthappiness`:
+RSS feed at `RSS_FEED_URL` and posts each new item to a Telegram channel:
 
 - the item's `media:content` images as a gallery (album), and
 - a caption on it with the item's `title` linked to its `link`.
@@ -33,7 +32,8 @@ In the repo's **Settings → Secrets and variables → Actions**:
 | Kind     | Name             | Value                                  |
 | -------- | ---------------- | -------------------------------------- |
 | Secret   | `TELEGRAM_TOKEN` | bot token from [@BotFather](https://t.me/BotFather) |
-| Variable | `TELEGRAM_CHAT`  | optional, defaults to `@thisisnthappiness` |
+| Variable | `RSS_FEED_URL`   | URL of the RSS feed to read (required) |
+| Variable | `TELEGRAM_CHAT`  | optional, defaults to the chat ID in `src/index.ts` |
 
 The bot must be an admin of the channel. Never commit the token.
 
@@ -43,14 +43,14 @@ Requires Node 22.18+ (runs TypeScript directly, no build step).
 
 ```
 npm install
-DRY_RUN=1 npm start                       # print what would be posted
-TELEGRAM_TOKEN=... npm start              # actually post, updates state/
+RSS_FEED_URL=... DRY_RUN=1 npm start           # print what would be posted
+RSS_FEED_URL=... TELEGRAM_TOKEN=... npm start  # actually post, updates state/
 npm run typecheck
 npm run lint
 ```
 
-Env vars: `TELEGRAM_TOKEN` (required unless `DRY_RUN=1`), `TELEGRAM_CHAT`,
-`FEED_URL`, `DRY_RUN`.
+Env vars: `RSS_FEED_URL` (required), `TELEGRAM_TOKEN` (required unless
+`DRY_RUN=1`), `TELEGRAM_CHAT`, `DRY_RUN`.
 
 ## Gotchas
 

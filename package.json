@@ -19,7 +19,7 @@
   "dependencies": {
     "fast-xml-parser": "^5.12.1"
   },
-  "description": "Hourly worker: posts new thisisnthappiness RSS items to a Telegram channel",
+  "description": "Hourly worker: posts new RSS items to a Telegram channel",
   "engines": {
     "node": ">=22.18"
   }
